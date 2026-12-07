@@ -20,6 +20,12 @@ export const blogs = [
       los que consideramos el mejor punto de partida para quienes recién empiezan,
       y opciones más avanzadas para quienes ya saben exactamente qué buscan.`,
       imagen: "escoger-switch.webp",
+    // Video de YouTube incrustado en el detalle del artículo (canal R4FICA).
+    video: {
+      id: "GSFS3n0LZGE",
+      titulo: "LINEALES, TÁCTILES o CLICKY: ¿Qué switch es mejor?",
+      autor: "R4FICA",
+    },
   },
   {
     id: 2,

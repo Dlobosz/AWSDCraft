@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ProductoForm from "../paginas/admin/ProductoForm";
 import api from "../servicios/api";
@@ -30,7 +29,7 @@ const teclado = {
 
 /** Simula las respuestas GET de la API: categorías y el producto que se edita. */
 function simularApi() {
-  vi.spyOn(api, "get").mockImplementation((url) =>
+  spyOn(api, "get").and.callFake((url) =>
     Promise.resolve({ data: url === "/categorias" ? categorias : teclado })
   );
 }
@@ -66,7 +65,7 @@ describe("ProductoForm integrado con la API", () => {
 
   it("guarda el stock en cero con PUT y vuelve al listado con un aviso", async () => {
     const usuario = userEvent.setup();
-    vi.spyOn(api, "put").mockResolvedValue({ data: { ...teclado, stock: 0 } });
+    spyOn(api, "put").and.resolveTo({ data: { ...teclado, stock: 0 } });
     montarFormulario("/admin/productos/1/editar");
 
     const campoStock = await screen.findByLabelText(/^Stock\*/);
@@ -74,13 +73,13 @@ describe("ProductoForm integrado con la API", () => {
     await usuario.type(campoStock, "0");
     await usuario.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
-    expect(api.put).toHaveBeenCalledWith("/productos/1", expect.objectContaining({ stock: 0, categoriaId: 1 }));
+    expect(api.put).toHaveBeenCalledWith("/productos/1", jasmine.objectContaining({ stock: 0, categoriaId: 1 }));
     expect(await screen.findByText(/Listado de productos/)).toHaveTextContent("actualizado correctamente");
   });
 
   it("envía al backend solo los campos del contrato, sin alterar el resto de los datos", async () => {
     const usuario = userEvent.setup();
-    vi.spyOn(api, "put").mockResolvedValue({ data: teclado });
+    spyOn(api, "put").and.resolveTo({ data: teclado });
     montarFormulario("/admin/productos/1/editar");
 
     const campoStock = await screen.findByLabelText(/^Stock\*/);
@@ -88,7 +87,7 @@ describe("ProductoForm integrado con la API", () => {
     await usuario.type(campoStock, "4");
     await usuario.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
-    const enviado = api.put.mock.calls[0][1];
+    const enviado = api.put.calls.argsFor(0)[1];
     expect(enviado.stock).toBe(4);
     expect(enviado.nombre).toBe(teclado.nombre);
     expect(enviado.precio).toBe(teclado.precio);
@@ -97,7 +96,7 @@ describe("ProductoForm integrado con la API", () => {
 
   it("avisa al usuario cuando el formulario tiene campos inválidos y no llama a la API", async () => {
     const usuario = userEvent.setup();
-    vi.spyOn(api, "put");
+    spyOn(api, "put");
     montarFormulario("/admin/productos/1/editar");
 
     const campoStock = await screen.findByLabelText(/^Stock\*/);
@@ -110,7 +109,7 @@ describe("ProductoForm integrado con la API", () => {
 
   it("rechaza un stock negativo en lugar de guardarlo", async () => {
     const usuario = userEvent.setup();
-    vi.spyOn(api, "put");
+    spyOn(api, "put");
     montarFormulario("/admin/productos/1/editar");
 
     const campoStock = await screen.findByLabelText(/^Stock\*/);
@@ -124,7 +123,7 @@ describe("ProductoForm integrado con la API", () => {
 
   it("muestra el mensaje del backend cuando el código ya existe (409)", async () => {
     const usuario = userEvent.setup();
-    vi.spyOn(api, "post").mockRejectedValue({
+    spyOn(api, "post").and.rejectWith({
       response: { status: 409, data: { mensaje: "Ya existe un producto con el código TCL-001" } },
     });
     montarFormulario("/admin/productos/nuevo");

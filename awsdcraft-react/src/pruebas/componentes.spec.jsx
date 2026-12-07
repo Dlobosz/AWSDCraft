@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
 
 import Boton from "../componentes/Boton";
 import BuscadorProductos from "../componentes/BuscadorProductos";
@@ -67,7 +66,7 @@ describe("TarjetaProducto", () => {
 
   it("entrega el producto completo al componente padre al añadirlo", async () => {
     const usuario = userEvent.setup();
-    const alAgregar = vi.fn();
+    const alAgregar = jasmine.createSpy();
     montar(<TarjetaProducto producto={productoBase} onAgregar={alAgregar} />);
 
     await usuario.click(screen.getByRole("button", { name: "Añadir" }));
@@ -119,7 +118,7 @@ describe("Boton", () => {
 
   it("ejecuta la función onClick recibida por props al hacer clic", async () => {
     const usuario = userEvent.setup();
-    const alHacerClic = vi.fn();
+    const alHacerClic = jasmine.createSpy();
     montar(<Boton etiqueta="Pagar" onClick={alHacerClic} />);
 
     await usuario.click(screen.getByRole("button", { name: "Pagar" }));
@@ -129,7 +128,7 @@ describe("Boton", () => {
 
   it("no ejecuta onClick cuando el botón está deshabilitado", async () => {
     const usuario = userEvent.setup();
-    const alHacerClic = vi.fn();
+    const alHacerClic = jasmine.createSpy();
     montar(<Boton etiqueta="Pagar" onClick={alHacerClic} deshabilitado />);
 
     await usuario.click(screen.getByRole("button", { name: "Pagar" }));
@@ -151,7 +150,7 @@ describe("BuscadorProductos", () => {
 
   it("informa el término ingresado al componente padre", async () => {
     const usuario = userEvent.setup();
-    const alBuscar = vi.fn();
+    const alBuscar = jasmine.createSpy();
     montar(<BuscadorProductos onBuscar={alBuscar} />);
 
     await usuario.type(screen.getByPlaceholderText("Buscar por nombre o código"), "kit");
@@ -163,7 +162,7 @@ describe("BuscadorProductos", () => {
 describe("ControlCantidad", () => {
   it("aumenta la cantidad al hacer clic en el botón de sumar", async () => {
     const usuario = userEvent.setup();
-    const alCambiar = vi.fn();
+    const alCambiar = jasmine.createSpy();
     montar(<ControlCantidad cantidad={2} maximo={5} onCambiar={alCambiar} />);
 
     await usuario.click(screen.getByLabelText("Aumentar"));
@@ -173,7 +172,7 @@ describe("ControlCantidad", () => {
 
   it("disminuye la cantidad al hacer clic en el botón de restar", async () => {
     const usuario = userEvent.setup();
-    const alCambiar = vi.fn();
+    const alCambiar = jasmine.createSpy();
     montar(<ControlCantidad cantidad={2} maximo={5} onCambiar={alCambiar} />);
 
     await usuario.click(screen.getByLabelText("Disminuir"));
@@ -183,7 +182,7 @@ describe("ControlCantidad", () => {
 
   it("no permite bajar de una unidad ni superar el stock máximo", async () => {
     const usuario = userEvent.setup();
-    const alCambiar = vi.fn();
+    const alCambiar = jasmine.createSpy();
 
     const { unmount } = montar(<ControlCantidad cantidad={1} maximo={3} onCambiar={alCambiar} />);
     await usuario.click(screen.getByLabelText("Disminuir"));

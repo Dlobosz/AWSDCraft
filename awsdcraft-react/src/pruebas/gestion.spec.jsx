@@ -1,4 +1,3 @@
-import { describe, expect, it, vi } from "vitest";
 
 import api from "../servicios/api";
 import { login, logout, obtenerPerfil, registrar } from "../servicios/authServicio";
@@ -30,7 +29,7 @@ import { formatearFecha } from "../utilidades/formato";
 describe("Servicio de autenticación", () => {
   it("inicia sesión con POST /auth/login y devuelve tokens y usuario", async () => {
     const respuesta = { accessToken: "a", refreshToken: "r", usuario: { rol: "ADMIN" } };
-    vi.spyOn(api, "post").mockResolvedValue({ data: respuesta });
+    spyOn(api, "post").and.resolveTo({ data: respuesta });
 
     const datos = await login("diegolobos@gmail.com", "Admin123");
 
@@ -42,8 +41,8 @@ describe("Servicio de autenticación", () => {
   });
 
   it("registra, consulta el perfil y cierra sesión revocando el refresh token", async () => {
-    vi.spyOn(api, "post").mockResolvedValue({ data: {} });
-    vi.spyOn(api, "get").mockResolvedValue({ data: { correo: "ana@gmail.com" } });
+    spyOn(api, "post").and.resolveTo({ data: {} });
+    spyOn(api, "get").and.resolveTo({ data: { correo: "ana@gmail.com" } });
 
     await registrar({ correo: "ana@gmail.com" });
     const perfil = await obtenerPerfil();
@@ -58,7 +57,7 @@ describe("Servicio de autenticación", () => {
 
 describe("Servicio de categorías", () => {
   it("lista y busca por slug con GET", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: [] });
+    spyOn(api, "get").and.resolveTo({ data: [] });
 
     await listarCategorias();
     await obtenerCategoriaPorSlug("teclados");
@@ -68,9 +67,9 @@ describe("Servicio de categorías", () => {
   });
 
   it("crea, actualiza y elimina con POST, PUT y DELETE", async () => {
-    vi.spyOn(api, "post").mockResolvedValue({ data: { id: 6 } });
-    vi.spyOn(api, "put").mockResolvedValue({ data: { id: 6 } });
-    vi.spyOn(api, "delete").mockResolvedValue({ status: 204 });
+    spyOn(api, "post").and.resolveTo({ data: { id: 6 } });
+    spyOn(api, "put").and.resolveTo({ data: { id: 6 } });
+    spyOn(api, "delete").and.resolveTo({ status: 204 });
     const categoria = { nombre: "Alfombrillas" };
 
     const creada = await crearCategoria(categoria);
@@ -85,10 +84,10 @@ describe("Servicio de categorías", () => {
 
 describe("Servicio de usuarios", () => {
   it("usa los endpoints del mantenedor de usuarios", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: [] });
-    vi.spyOn(api, "post").mockResolvedValue({ data: { id: 4 } });
-    vi.spyOn(api, "put").mockResolvedValue({ data: { id: 4 } });
-    vi.spyOn(api, "delete").mockResolvedValue({ status: 204 });
+    spyOn(api, "get").and.resolveTo({ data: [] });
+    spyOn(api, "post").and.resolveTo({ data: { id: 4 } });
+    spyOn(api, "put").and.resolveTo({ data: { id: 4 } });
+    spyOn(api, "delete").and.resolveTo({ status: 204 });
     const usuario = { correo: "ana.soto@duoc.cl", rol: "VENDEDOR" };
 
     await listarUsuarios();
@@ -106,7 +105,7 @@ describe("Servicio de usuarios", () => {
 describe("Servicio de órdenes (boletas)", () => {
   it("envía solo productos y cantidades al comprar y recuerda la boleta creada", async () => {
     const boleta = { id: 7, codigo: "BOL-10007", estado: "PAGADA", items: [] };
-    vi.spyOn(api, "post").mockResolvedValue({ data: boleta });
+    spyOn(api, "post").and.resolveTo({ data: boleta });
     const orden = { nombre: "Javier", items: [{ productoId: 1, cantidad: 2 }] };
 
     const creada = await crearOrden(orden);
@@ -118,7 +117,7 @@ describe("Servicio de órdenes (boletas)", () => {
   });
 
   it("filtra por estado en el backend y consulta las compras propias", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: [] });
+    spyOn(api, "get").and.resolveTo({ data: [] });
 
     await listarOrdenes("PAGADA");
     await listarOrdenes();
@@ -130,8 +129,8 @@ describe("Servicio de órdenes (boletas)", () => {
   });
 
   it("cambia el estado con PATCH y elimina con DELETE", async () => {
-    vi.spyOn(api, "patch").mockResolvedValue({ data: { id: 3, estado: "ENVIADA" } });
-    vi.spyOn(api, "delete").mockResolvedValue({ status: 204 });
+    spyOn(api, "patch").and.resolveTo({ data: { id: 3, estado: "ENVIADA" } });
+    spyOn(api, "delete").and.resolveTo({ status: 204 });
 
     const actualizada = await cambiarEstadoOrden(3, "ENVIADA");
     await eliminarOrden(3);
@@ -142,7 +141,7 @@ describe("Servicio de órdenes (boletas)", () => {
   });
 
   it("obtiene el resumen de reportes desde el backend", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: { totalVendido: 1000 } });
+    spyOn(api, "get").and.resolveTo({ data: { totalVendido: 1000 } });
 
     expect((await obtenerResumen()).totalVendido).toBe(1000);
     expect(api.get).toHaveBeenCalledWith("/reportes/resumen");

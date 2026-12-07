@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import axios from "axios";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import RutaProtegida from "../componentes/RutaProtegida";
 import { ProveedorSesion } from "../contexto/SesionContexto";
@@ -29,7 +28,7 @@ const admin = { id: 1, nombre: "Diego", correo: "diegolobos@gmail.com", rol: "AD
 function iniciarSesionComo(usuario) {
   guardarSesion({ accessToken: tokenQueVenceEn(600), refreshToken: "r", usuario });
   // GET /auth/perfil: el backend confirma la sesión al recargar la página.
-  vi.spyOn(api, "get").mockResolvedValue({ data: usuario });
+  spyOn(api, "get").and.resolveTo({ data: usuario });
 }
 
 describe("Gestión de sesión en sessionStorage", () => {
@@ -73,8 +72,8 @@ describe("Interceptor de axios", () => {
   it("ante un 401 renueva el token con /auth/refresh y repite la petición", async () => {
     guardarSesion({ accessToken: "vencido", refreshToken: "r", usuario: admin });
     const nuevos = { accessToken: "nuevo", refreshToken: "r2", usuario: admin };
-    vi.spyOn(axios, "post").mockResolvedValue({ data: nuevos });
-    const repetir = vi.fn().mockResolvedValue({ data: admin, status: 200, headers: {} });
+    spyOn(axios, "post").and.resolveTo({ data: nuevos });
+    const repetir = jasmine.createSpy().and.resolveTo({ data: admin, status: 200, headers: {} });
 
     const alFallar = api.interceptors.response.handlers[0].rejected;
     const respuesta = await alFallar({
@@ -82,8 +81,8 @@ describe("Interceptor de axios", () => {
       config: { url: "/auth/perfil", headers: {}, adapter: repetir },
     });
 
-    expect(axios.post).toHaveBeenCalledWith(expect.stringContaining("/auth/refresh"), { refreshToken: "r" });
-    expect(repetir.mock.calls[0][0].headers.Authorization).toBe("Bearer nuevo");
+    expect(axios.post).toHaveBeenCalledWith(jasmine.stringContaining("/auth/refresh"), { refreshToken: "r" });
+    expect(repetir.calls.argsFor(0)[0].headers.Authorization).toBe("Bearer nuevo");
     expect(respuesta.data).toEqual(admin);
     expect(leerSesion().accessToken).toBe("nuevo");
   });

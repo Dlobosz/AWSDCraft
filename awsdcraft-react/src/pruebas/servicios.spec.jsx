@@ -1,4 +1,3 @@
-import { describe, expect, it, vi } from "vitest";
 
 import api, { mensajeError } from "../servicios/api";
 import {
@@ -137,7 +136,7 @@ describe("Servicio de carrito", () => {
 
 describe("Servicios REST de productos (axios simulado)", () => {
   it("lista productos con GET /productos enviando los filtros como parámetros", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: [producto] });
+    spyOn(api, "get").and.resolveTo({ data: [producto] });
 
     const lista = await listarProductos({ categoria: "teclados" });
 
@@ -146,7 +145,7 @@ describe("Servicios REST de productos (axios simulado)", () => {
   });
 
   it("pide las ofertas al backend con el filtro ofertas=true", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: [] });
+    spyOn(api, "get").and.resolveTo({ data: [] });
 
     await listarOfertas();
 
@@ -154,7 +153,7 @@ describe("Servicios REST de productos (axios simulado)", () => {
   });
 
   it("consulta el detalle y el stock crítico en sus endpoints", async () => {
-    vi.spyOn(api, "get").mockResolvedValue({ data: producto });
+    spyOn(api, "get").and.resolveTo({ data: producto });
 
     await obtenerProducto(1);
     await listarCriticos();
@@ -165,7 +164,7 @@ describe("Servicios REST de productos (axios simulado)", () => {
 
   it("crea un producto con POST y devuelve el registro creado por el backend", async () => {
     const nuevo = { codigo: "TCL-099", nombre: "Teclado de prueba", precio: 1000, categoriaId: 1 };
-    vi.spyOn(api, "post").mockResolvedValue({ data: { ...nuevo, id: 13 } });
+    spyOn(api, "post").and.resolveTo({ data: { ...nuevo, id: 13 } });
 
     const creado = await crearProducto(nuevo);
 
@@ -174,7 +173,7 @@ describe("Servicios REST de productos (axios simulado)", () => {
   });
 
   it("elimina un producto con DELETE /productos/{id}", async () => {
-    vi.spyOn(api, "delete").mockResolvedValue({ status: 204 });
+    spyOn(api, "delete").and.resolveTo({ status: 204 });
 
     await eliminarProducto(5);
 
@@ -183,9 +182,9 @@ describe("Servicios REST de productos (axios simulado)", () => {
 
   it("propaga el error del backend para que la página muestre su mensaje", async () => {
     const error = { response: { status: 409, data: { mensaje: "Ya existe un producto con el código TCL-001" } } };
-    vi.spyOn(api, "post").mockRejectedValue(error);
+    spyOn(api, "post").and.rejectWith(error);
 
-    await expect(crearProducto({ codigo: "TCL-001" })).rejects.toBe(error);
+    await expectAsync(crearProducto({ codigo: "TCL-001" })).toBeRejectedWith(error);
     expect(mensajeError(error)).toBe("Ya existe un producto con el código TCL-001");
   });
 

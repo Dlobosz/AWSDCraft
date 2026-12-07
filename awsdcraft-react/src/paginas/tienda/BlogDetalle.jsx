@@ -22,7 +22,7 @@ export default function BlogDetalle() {
   return (
     <section className="container py-5">
       <div className="row justify-content-center">
-        <div className="col-12 col-lg-8">
+        <article className="col-12 col-lg-8">
           <Link to="/blogs" className="btn btn-outline-awsd btn-sm mb-4">
             Volver al blog
           </Link>
@@ -41,7 +41,25 @@ export default function BlogDetalle() {
               {parrafo.trim()}
             </p>
           ))}
-        </div>
+
+          {blog.video && (
+            <figure className="mt-4">
+              {/* ratio-16x9 de Bootstrap mantiene la proporción del video en cualquier pantalla */}
+              <div className="ratio ratio-16x9 rounded-4 overflow-hidden border">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${blog.video.id}`}
+                  title={blog.video.titulo}
+                  loading="lazy"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
+              <figcaption className="text-secondary small mt-2">
+                Video: {blog.video.titulo} — {blog.video.autor} (YouTube).
+              </figcaption>
+            </figure>
+          )}
+        </article>
       </div>
     </section>
   );
