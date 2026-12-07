@@ -4,7 +4,7 @@ Tienda online de teclados mecánicos. Proyecto semestral de **DSY1104 Desarrollo
 
 - **Frontend** (este repositorio, carpeta `awsdcraft-react/`): React 18 + Vite + Bootstrap + Axios.
 - **Backend** (API REST + JWT + MySQL): <https://github.com/Dlobosz/AWSD_Backend>
-- **Documentos de la entrega**: carpeta [`documentos/`](documentos) (ERS, manual de usuario, documentación de APIs e integración).
+- **Documentos de la entrega**: carpeta [`documentos/`](documentos) (ERS, manual de usuario, cobertura del testing, documentación de APIs e integración).
 
 La Evaluación 1 construyó la tienda en HTML/CSS/JS, la Evaluación 2 la llevó a React y la Evaluación 3 la conecta al backend: los datos vienen de la API, el login usa JWT y cada rol ve solo lo que le corresponde.
 
