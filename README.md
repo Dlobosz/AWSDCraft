@@ -19,7 +19,7 @@ copy .env.example .env    # VITE_API_URL=http://localhost:8090/api/v1
 npm run dev               # http://localhost:5173
 ```
 
-Pruebas: `npm test` (Vitest + Testing Library).
+Pruebas: `npm test` (Jasmine + Karma, con informe de cobertura en `coverage/index.html`).
 
 ## Usuarios de prueba
 
@@ -49,4 +49,4 @@ Pruebas: `npm test` (Vitest + Testing Library).
 | `hooks` | `useCarga` (carga datos de la API) y `useBoletaCompra` |
 | `utilidades` | Permisos por rol, validaciones y formato |
 | `datos` | Datos fijos que no están en el backend (blogs, regiones y comunas) |
-| `pruebas` | 73 pruebas con Vitest |
+| `pruebas` | 73 pruebas unitarias con Jasmine (Karma) |

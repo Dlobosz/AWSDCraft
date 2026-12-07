@@ -17,11 +17,16 @@ if (!process.env.CHROME_BIN) {
 module.exports = function (config) {
   config.set({
     frameworks: ["jasmine", "webpack"],
+    // Las pruebas corren siempre en el mismo orden, así el informe es fácil de leer y comparar.
+    client: { jasmine: { random: false } },
     // configuracion.js va primero: registra los matchers propios y limpia el estado entre pruebas.
     files: [
       { pattern: "src/pruebas/configuracion.js", watched: false },
       { pattern: "src/pruebas/*.spec.jsx", watched: false },
+      // Imágenes de public/img (logo, productos), servidas sin incluirlas en el bundle.
+      { pattern: "public/img/*", watched: false, included: false, served: true },
     ],
+    proxies: { "/img/": "/base/public/img/" },
     preprocessors: {
       "src/pruebas/configuracion.js": ["webpack"],
       "src/pruebas/*.spec.jsx": ["webpack"],
